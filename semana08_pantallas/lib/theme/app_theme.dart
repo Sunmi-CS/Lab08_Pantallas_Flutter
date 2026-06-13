@@ -1,90 +1,82 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
-class AppTheme {
-  static const Color primaryColor = Color(0xFF1E3A8A); // Blue 900
-  static const Color secondaryColor = Color(0xFF3B82F6); // Blue 500
-  static const Color accentColor = Color(0xFFF59E0B); // Amber 500
-  static const Color backgroundColor = Color(0xFFF3F4F6); // Gray 100
-  static const Color textColor = Color(0xFF1F2937); // Gray 800
-  static const Color errorColor = Color(0xFFEF4444); // Red 500
+/// Paleta de colores y configuración de tema para estilo nativo iOS.
+/// Basado en las Human Interface Guidelines (HIG) de Apple.
+class AppColors {
+  AppColors._();
 
-  static ThemeData get theme {
-    return ThemeData(
-      primaryColor: primaryColor,
-      scaffoldBackgroundColor: backgroundColor,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: primaryColor,
-        elevation: 0,
-        centerTitle: true,
-        iconTheme: IconThemeData(color: Colors.white),
-        titleTextStyle: TextStyle(
-          color: Colors.white,
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-        ),
+  // ── iOS System Colors ──────────────────────────────────────────────────────
+  static const Color systemBlue   = Color(0xFF007AFF);
+  static const Color systemGreen  = Color(0xFF34C759);
+  static const Color systemRed    = Color(0xFFFF3B30);
+  static const Color systemOrange = Color(0xFFFF9500);
+  static const Color systemPurple = Color(0xFFAF52DE);
+  static const Color systemTeal   = Color(0xFF5AC8FA);
+
+  // ── Backgrounds (modo claro) ───────────────────────────────────────────────
+  static const Color systemBackground          = Color(0xFFFFFFFF);
+  static const Color secondarySystemBackground = Color(0xFFF2F2F7);
+  static const Color tertiarySystemBackground  = Color(0xFFFFFFFF);
+
+  // ── Backgrounds (modo oscuro) ──────────────────────────────────────────────
+  static const Color systemBackgroundDark          = Color(0xFF000000);
+  static const Color secondarySystemBackgroundDark = Color(0xFF1C1C1E);
+  static const Color tertiarySystemBackgroundDark  = Color(0xFF2C2C2E);
+
+  // ── Labels ────────────────────────────────────────────────────────────────
+  static const Color label          = Color(0xFF000000);
+  static const Color labelDark      = Color(0xFFFFFFFF);
+  static const Color secondaryLabel = Color(0xFF3C3C43);
+
+  // ── Cupertino Theme ───────────────────────────────────────────────────────
+
+  /// Tema Cupertino claro — úsalo en modo claro del sistema.
+  static const CupertinoThemeData lightTheme = CupertinoThemeData(
+    brightness: Brightness.light,
+    primaryColor: systemBlue,
+    scaffoldBackgroundColor: secondarySystemBackground,
+    barBackgroundColor: CupertinoColors.systemBackground,
+    textTheme: CupertinoTextThemeData(
+      primaryColor: systemBlue,
+      navTitleTextStyle: TextStyle(
+        fontSize: 17,
+        fontWeight: FontWeight.w600,
+        color: label,
+        letterSpacing: -0.4,
       ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: primaryColor,
-          foregroundColor: Colors.white,
-          elevation: 2,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.2,
-          ),
-        ),
+      navLargeTitleTextStyle: TextStyle(
+        fontSize: 34,
+        fontWeight: FontWeight.bold,
+        color: label,
+        letterSpacing: -0.5,
       ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: primaryColor, width: 2),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: errorColor, width: 2),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: errorColor, width: 2),
-        ),
-        labelStyle: TextStyle(color: Colors.grey.shade600),
-        hintStyle: TextStyle(color: Colors.grey.shade400),
+    ),
+  );
+
+  /// Tema Cupertino oscuro — úsalo en modo oscuro del sistema.
+  static const CupertinoThemeData darkTheme = CupertinoThemeData(
+    brightness: Brightness.dark,
+    primaryColor: systemBlue,
+    scaffoldBackgroundColor: systemBackgroundDark,
+    barBackgroundColor: Color(0xFF1C1C1E),
+    textTheme: CupertinoTextThemeData(
+      primaryColor: systemBlue,
+      navTitleTextStyle: TextStyle(
+        fontSize: 17,
+        fontWeight: FontWeight.w600,
+        color: labelDark,
+        letterSpacing: -0.4,
       ),
-      colorScheme: ColorScheme.fromSwatch().copyWith(
-        primary: primaryColor,
-        secondary: secondaryColor,
-        error: errorColor,
+      navLargeTitleTextStyle: TextStyle(
+        fontSize: 34,
+        fontWeight: FontWeight.bold,
+        color: labelDark,
+        letterSpacing: -0.5,
       ),
-      cardTheme: CardThemeData(
-        elevation: 4,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
-        color: Colors.white,
-        margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-      ),
-      textTheme: const TextTheme(
-        displayLarge: TextStyle(color: textColor, fontWeight: FontWeight.bold),
-        displayMedium: TextStyle(color: textColor, fontWeight: FontWeight.bold),
-        bodyLarge: TextStyle(color: textColor, fontSize: 16),
-        bodyMedium: TextStyle(color: textColor, fontSize: 14),
-      ),
-    );
-  }
+    ),
+  );
+
+  /// Retorna el tema según la configuración actual del sistema.
+  static CupertinoThemeData resolveTheme(Brightness brightness) =>
+      brightness == Brightness.dark ? darkTheme : lightTheme;
 }

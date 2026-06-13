@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:semana08_pantallas/theme/app_theme.dart';
 import 'package:semana08_pantallas/widgets/custom_button.dart';
 import 'package:semana08_pantallas/widgets/custom_input_field.dart';
 
@@ -10,17 +11,11 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
+  final _emailController    = TextEditingController();
   final _passwordController = TextEditingController();
 
-  void _login() {
-    if (_formKey.currentState!.validate()) {
-      // Si la validación es exitosa, navega al menú principal.
-      // pushReplacementNamed evita que el usuario pueda regresar al login con el botón 'atrás' nativo.
-      Navigator.pushReplacementNamed(context, '/main_menu');
-    }
-  }
+  String? _emailError;
+  String? _passwordError;
 
   @override
   void dispose() {
@@ -29,81 +24,142 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  /// Valida los campos y muestra los errores inline (patrón iOS).
+  bool _validate() {
+    bool valid = true;
+    setState(() {
+      if (_emailController.text.trim().isEmpty) {
+        _emailError = 'Por favor ingresa tu correo electrónico';
+        valid = false;
+      } else {
+        _emailError = null;
+      }
+      if (_passwordController.text.trim().isEmpty) {
+        _passwordError = 'Por favor ingresa tu contraseña';
+        valid = false;
+      } else {
+        _passwordError = null;
+      }
+    });
+    return valid;
+  }
+
+  void _login() {
+    if (_validate()) {
+      // pushReplacementNamed: el usuario no puede volver al login con el swipe
+      Navigator.pushReplacementNamed(context, '/main_menu');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
-          child: Form(
-            key: _formKey,
+    final bool isDark =
+        MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+
+    return CupertinoPageScaffold(
+      backgroundColor: isDark
+          ? AppColors.secondarySystemBackgroundDark
+          : AppColors.secondarySystemBackground,
+      child: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 28.0, vertical: 24),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Logo o Icono
-                Icon(
-                  Icons.lock_person_rounded,
-                  size: 100,
-                  color: Theme.of(context).primaryColor,
+                // ── Ícono / Logo ──────────────────────────────────────────
+                Container(
+                  width: 96,
+                  height: 96,
+                  margin: const EdgeInsets.only(bottom: 32),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppColors.systemBlue.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: const Icon(
+                    CupertinoIcons.lock_shield_fill,
+                    size: 52,
+                    color: AppColors.systemBlue,
+                  ),
                 ),
-                const SizedBox(height: 32),
-                
-                // Título
+
+                // ── Título ────────────────────────────────────────────────
                 Text(
                   'Bienvenido',
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                    fontSize: 32,
-                    color: Theme.of(context).primaryColor,
+                  style: TextStyle(
+                    fontSize: 34,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? AppColors.labelDark : AppColors.label,
+                    letterSpacing: -0.5,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'Inicia sesión para continuar',
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Colors.grey.shade600,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: isDark
+                        ? CupertinoColors.systemGrey
+                        : CupertinoColors.systemGrey,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
                 const SizedBox(height: 48),
 
-                // Campos de entrada
+                // ── Campos ────────────────────────────────────────────────
                 CustomInputField(
                   controller: _emailController,
                   label: 'Correo Electrónico',
                   hint: 'ejemplo@correo.com',
-                  icon: Icons.email_outlined,
+                  icon: CupertinoIcons.mail,
                   keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Por favor ingresa tu correo electrónico';
-                    }
-                    return null;
+                  errorText: _emailError,
+                  onChanged: (_) {
+                    if (_emailError != null) setState(() => _emailError = null);
                   },
                 ),
-                
+
                 CustomInputField(
                   controller: _passwordController,
                   label: 'Contraseña',
-                  hint: '********',
-                  icon: Icons.lock_outline,
+                  hint: '••••••••',
+                  icon: CupertinoIcons.lock,
                   isPassword: true,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Por favor ingresa tu contraseña';
+                  errorText: _passwordError,
+                  onChanged: (_) {
+                    if (_passwordError != null) {
+                      setState(() => _passwordError = null);
                     }
-                    return null;
                   },
                 ),
-                
-                const SizedBox(height: 24),
-                
-                // Botón
+
+                const SizedBox(height: 28),
+
+                // ── Botón principal ───────────────────────────────────────
                 CustomButton(
-                  text: 'INICIAR SESIÓN',
-                  icon: Icons.login,
+                  text: 'Iniciar Sesión',
+                  icon: CupertinoIcons.arrow_right_circle_fill,
                   onPressed: _login,
+                ),
+
+                const SizedBox(height: 20),
+
+                // ── Enlace de recuperación (estilo iOS) ───────────────────
+                CupertinoButton(
+                  padding: EdgeInsets.zero,
+                  child: const Text(
+                    '¿Olvidaste tu contraseña?',
+                    style: TextStyle(
+                      color: AppColors.systemBlue,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  onPressed: () {/* Pendiente de implementar */},
                 ),
               ],
             ),

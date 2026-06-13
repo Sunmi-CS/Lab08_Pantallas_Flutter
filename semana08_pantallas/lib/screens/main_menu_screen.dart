@@ -1,121 +1,221 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:semana08_pantallas/screens/product_list_screen.dart';
+import 'package:semana08_pantallas/screens/product_registration_screen.dart';
+import 'package:semana08_pantallas/screens/profile_screen.dart';
+import 'package:semana08_pantallas/theme/app_theme.dart';
 
+/// Pantalla principal con navegación inferior nativa iOS (CupertinoTabBar).
+/// Reemplaza al Scaffold + AppBar + GridView de Material Design.
 class MainMenuScreen extends StatelessWidget {
   const MainMenuScreen({super.key});
 
-  void _logout(BuildContext context) {
-    // Navigator.pushNamedAndRemoveUntil elimina todo el historial de rutas y va a la nueva
-    Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+  /// Muestra el CupertinoActionSheet de confirmación de cierre de sesión.
+  void _showLogoutSheet(BuildContext context) {
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (ctx) => CupertinoActionSheet(
+        title: const Text('Cerrar Sesión'),
+        message: const Text('¿Estás seguro de que deseas cerrar sesión?'),
+        actions: [
+          CupertinoActionSheetAction(
+            isDestructiveAction: true,
+            onPressed: () {
+              Navigator.pop(ctx);
+              // Elimina todo el historial y va al login
+              Navigator.pushNamedAndRemoveUntil(
+                context,
+                '/login',
+                (route) => false,
+              );
+            },
+            child: const Text('Cerrar Sesión'),
+          ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.pop(ctx),
+          child: const Text('Cancelar'),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Menú Principal'),
+    return CupertinoTabScaffold(
+      tabBar: CupertinoTabBar(
+        activeColor: AppColors.systemBlue,
+        inactiveColor: CupertinoColors.systemGrey,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.home),
+            activeIcon: Icon(CupertinoIcons.house_fill),
+            label: 'Inicio',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.cube_box),
+            activeIcon: Icon(CupertinoIcons.cube_box_fill),
+            label: 'Productos',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.person_circle),
+            activeIcon: Icon(CupertinoIcons.person_circle_fill),
+            label: 'Perfil',
+          ),
+        ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 16),
-            Text(
-              '¿Qué deseas hacer hoy?',
-              style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                fontSize: 24,
+      tabBuilder: (tabContext, index) {
+        switch (index) {
+          case 0:
+            return _HomeTab(
+              onLogout: () => _showLogoutSheet(context),
+            );
+          case 1:
+            return ProductListScreen();
+          case 2:
+            return const ProfileScreen();
+          default:
+            return const SizedBox.shrink();
+        }
+      },
+    );
+  }
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+// Tab 0 — Pantalla de Inicio
+// ────────────────────────────────────────────────────────────────────────────
+
+class _HomeTab extends StatelessWidget {
+  final VoidCallback onLogout;
+
+  const _HomeTab({required this.onLogout});
+
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoPageScaffold(
+      navigationBar: const CupertinoNavigationBar(
+        middle: Text('Menú Principal'),
+        border: null,
+      ),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ── Encabezado ────────────────────────────────────────────
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '¡Hola! 👋',
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: CupertinoTheme.of(context)
+                            .textTheme
+                            .textStyle
+                            .color,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      '¿Qué deseas hacer hoy?',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: CupertinoColors.systemGrey,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 32),
-            Expanded(
-              child: GridView.count(
-                crossAxisCount: 2,
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
+
+              // ── Acciones rápidas (CupertinoListSection) ───────────────
+              CupertinoListSection.insetGrouped(
+                header: const Text('ACCIONES RÁPIDAS'),
                 children: [
-                  _MenuCard(
-                    title: 'Registro de\nProductos',
-                    icon: Icons.add_box_outlined,
-                    color: Colors.blue.shade700,
-                    onTap: () => Navigator.pushNamed(context, '/register_product'),
+                  // Registrar producto
+                  CupertinoListTile.notched(
+                    leading: _AppIconContainer(
+                      color: AppColors.systemBlue,
+                      icon: CupertinoIcons.plus_circle_fill,
+                    ),
+                    title: const Text('Registrar Producto'),
+                    subtitle: const Text('Agregar nuevo producto al sistema'),
+                    trailing: const CupertinoListTileChevron(),
+                    onTap: () => Navigator.of(context, rootNavigator: true).push(
+                      CupertinoPageRoute(
+                        builder: (_) => const ProductRegistrationScreen(),
+                      ),
+                    ),
                   ),
-                  _MenuCard(
-                    title: 'Lista de\nProductos',
-                    icon: Icons.list_alt,
-                    color: Colors.green.shade600,
-                    onTap: () => Navigator.pushNamed(context, '/list_product'),
-                  ),
-                  _MenuCard(
-                    title: 'Mi Perfil',
-                    icon: Icons.person_outline,
-                    color: Colors.purple.shade600,
-                    onTap: () => Navigator.pushNamed(context, '/profile'),
-                  ),
-                  _MenuCard(
-                    title: 'Cerrar Sesión',
-                    icon: Icons.logout,
-                    color: Colors.red.shade600,
-                    onTap: () => _logout(context),
+
+                  // Ver lista
+                  CupertinoListTile.notched(
+                    leading: _AppIconContainer(
+                      color: AppColors.systemGreen,
+                      icon: CupertinoIcons.list_bullet,
+                    ),
+                    title: const Text('Lista de Productos'),
+                    subtitle: const Text('Ver todos los productos registrados'),
+                    trailing: const CupertinoListTileChevron(),
+                    onTap: () => Navigator.of(context, rootNavigator: true).push(
+                      CupertinoPageRoute(
+                        builder: (_) => ProductListScreen(),
+                      ),
+                    ),
                   ),
                 ],
               ),
-            ),
-          ],
+
+              // ── Cuenta ────────────────────────────────────────────────
+              CupertinoListSection.insetGrouped(
+                header: const Text('CUENTA'),
+                children: [
+                  CupertinoListTile.notched(
+                    leading: _AppIconContainer(
+                      color: AppColors.systemRed,
+                      icon: CupertinoIcons.square_arrow_right,
+                    ),
+                    title: const Text(
+                      'Cerrar Sesión',
+                      style: TextStyle(
+                        color: CupertinoColors.destructiveRed,
+                      ),
+                    ),
+                    onTap: onLogout,
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 32),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _MenuCard extends StatelessWidget {
-  final String title;
-  final IconData icon;
+/// Contenedor cuadrado con icono estilo app nativa de iOS (Settings app).
+class _AppIconContainer extends StatelessWidget {
   final Color color;
-  final VoidCallback onTap;
+  final IconData icon;
 
-  const _MenuCard({
-    required this.title,
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
+  const _AppIconContainer({required this.color, required this.icon});
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        splashColor: color.withOpacity(0.2),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [color.withOpacity(0.8), color],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 48, color: Colors.white),
-              const SizedBox(height: 16),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ),
+    return Container(
+      width: 32,
+      height: 32,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(7),
       ),
+      child: Icon(icon, color: CupertinoColors.white, size: 18),
     );
   }
 }

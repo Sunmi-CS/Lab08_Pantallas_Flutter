@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'package:semana08_pantallas/screens/login_screen.dart';
@@ -17,26 +17,29 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return CupertinoApp(
       title: 'App Diseño UI',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.theme,
-      initialRoute: '/login',
+      // El tema se adapta automáticamente al modo del sistema (claro / oscuro)
+      theme: AppColors.lightTheme,
+      // CupertinoApp requiere que routes incluya '/' (Navigator.defaultRouteName)
+      initialRoute: '/',
       localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate, // necesario para intl/DateFormat
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: const [
-        Locale('es', 'ES'), // Español
-        Locale('en', 'US'), // Inglés
+        Locale('es', 'ES'),
+        Locale('en', 'US'),
       ],
       routes: {
-        '/login': (context) => const LoginScreen(),
-        '/main_menu': (context) => const MainMenuScreen(),
+        '/':                 (context) => const LoginScreen(), // ruta por defecto
+        '/login':            (context) => const LoginScreen(),
+        '/main_menu':        (context) => const MainMenuScreen(),
         '/register_product': (context) => const ProductRegistrationScreen(),
-        '/list_product': (context) => ProductListScreen(),
-        '/profile': (context) => const ProfileScreen(),
+        '/list_product':     (context) => ProductListScreen(),
+        '/profile':          (context) => const ProfileScreen(),
       },
     );
   }
